@@ -101,6 +101,15 @@ uv run python -m r_doc_builder.ingest --build --sources faq
 `--no-contextualize` skips the per-chunk LLM call (much faster, weaker retrieval). Every flag
 and environment variable is in [docs/cli.md](docs/cli.md).
 
+## Container image
+
+`Dockerfile` follows the `bdc-assist/ci` standard for a run-to-completion job: the default command prints
+`ingest --help` (a deployment sets the real one), it runs as UID `10001` with a read-only root, and `HOME`,
+`REPOS_DIR` and `PREPROC_DATA_DIR` point under `/tmp`. This template's CI builds and scans the image but never
+pushes it; in a repo made from it, set `push: ${{ github.event_name == 'push' }}` in `.github/workflows/ci.yml`.
+`.trivyignore.yaml` ignores the public API client keys embedded in yt-dlp's extractors (with an expiry). The image
+has no `git`, so `git` rows in `sources.yaml` don't work in it yet (see bdc-assist/bdc-doc-builder#10).
+
 ## Tests
 
 ```bash
